@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 
 ENTRY = (
-    "Family, it's 2:14 AM—on visit four, please either take the cheese slice "
-    "or let me sleep."
+    "At 2:14 AM, my bulb illuminates your face, your shame, "
+    "and one expired yogurt watching back."
 )
 
 
@@ -20,15 +20,18 @@ def write_output(text: str) -> None:
 
 
 def validate_entry(text: str) -> str:
-    """Ensure the entry is a single clean line within 160 chars and without URLs."""
-    if not text or text != text.strip():
-        raise ValueError("Entry must be non-empty without leading/trailing whitespace.")
-    if "\n" in text or "\r" in text:
-        raise ValueError("Entry must be a single line.")
+    """Ensure the entry is a single clean line within 160 chars, 12-16 words, and without URLs."""
+    if not isinstance(text, str) or not text or text != text.strip():
+        raise ValueError("Entry must be a non-empty string without leading/trailing whitespace.")
+    if "\n" in text or "\r" in text or any(ord(ch) < 32 for ch in text):
+        raise ValueError("Entry must be a single printable line.")
     if len(text) > 160:
         raise ValueError("Entry must be at most 160 characters.")
+    words = text.split()
+    if not (12 <= len(words) <= 16):
+        raise ValueError(f"Entry must be 12-16 words, got {len(words)}.")
     lower = text.lower()
-    if "http://" in lower or "https://" in lower:
+    if "http://" in lower or "https://" in lower or "www." in lower:
         raise ValueError("Entry must not contain URLs.")
     return text
 
